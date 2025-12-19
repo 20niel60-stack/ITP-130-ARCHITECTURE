@@ -1,0 +1,43 @@
+services:
+  gateway:
+    build: ./services/api-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      JWT_SECRET: dev-secret
+      AUTH_SERVICE_URL: http://auth-service:4001
+      USER_SERVICE_URL: http://user-service:4002
+      EVENT_SERVICE_URL: http://event-service:4003
+    depends_on:
+      - auth-service
+      - user-service
+      - event-service
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "4001:4001"
+    environment:
+      PORT: 4001
+      JWT_SECRET: dev-secret
+  user-service:
+    build: ./services/user-service
+    ports:
+      - "4002:4002"
+    environment:
+      PORT: 4002
+  event-service:
+    build: ./services/event-service
+    ports:
+      - "4003:4003"
+    environment:
+      PORT: 4003
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000
+    depends_on:
+      - gateway
